@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "Modos Launcher - Japandi Nocturno",
+  "short_name": "Modos",
+  "description": "Launcher minimalista en dark mode con modos Trabajo, Estudio y Relajación.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0e0f12",
+  "background_color": "#0b0c0e",
+  "icons": [
+    {
+      "src": "./icons/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

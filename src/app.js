@@ -735,3 +735,14 @@ function renderConfigView(currentMode) {
 window.onload = function() {
     render();
 };
+
+// Registro del Service Worker para instalación como PWA (GitHub Pages / localhost)
+if (
+    'serviceWorker' in navigator &&
+    (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') &&
+    !location.pathname.startsWith('/preview/')
+) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+}
