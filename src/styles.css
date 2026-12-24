@@ -7,7 +7,7 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 1rem;
+    padding: 0;
     color: #eceae4;
 }
 
@@ -25,20 +25,12 @@ body {
     scrollbar-width: none;
 }
 
-/* Marco realista de smartphone */
+/* Pantalla completa */
 .phone-frame {
     width: 100%;
-    max-width: 390px;
-    height: 810px;
-    max-height: 92vh;
-    border-radius: 48px;
-    padding: 12px;
-    background: linear-gradient(145deg, #2b2926, #111214);
-    box-shadow:
-        0 25px 60px -12px rgba(0, 0, 0, 0.8),
-        0 0 0 1px rgba(235, 229, 218, 0.08),
-        inset 0 0 8px rgba(0, 0, 0, 0.85);
-    position: relative;
+    max-width: 480px; /* solo limita el ancho en PC o tablet */
+    height: 100vh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
 }
@@ -46,33 +38,12 @@ body {
 .phone-screen {
     flex: 1;
     min-height: 0;
-    border-radius: 38px;
     overflow: hidden;
     position: relative;
     display: flex;
     flex-direction: column;
+    padding: calc(env(safe-area-inset-top) + 0.5rem) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     transition: background 0.4s ease, background-color 0.4s ease, color 0.4s ease;
-}
-
-/* Notch / Cámara frontal en flujo normal */
-.dynamic-island {
-    width: 96px;
-    height: 24px;
-    background: #000000;
-    border-radius: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    padding-right: 9px;
-    flex-shrink: 0;
-}
-
-.camera-lens {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #2a2d34 20%, #050506 80%);
-    box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.25);
 }
 
 /* Animación de entrada */

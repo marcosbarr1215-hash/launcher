@@ -45,4 +45,4 @@ Para usarla sin conexión, abrila primero con internet y esperá unos segundos.
 ## Notas
 
 - Es un prototipo: el estado no se guarda al recargar.
-- La hora de la barra de estado (11:19) es fija.
+- Las apps son de muestra: al tocarlas aparece un aviso, no se abren.

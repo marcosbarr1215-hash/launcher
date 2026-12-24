@@ -1,5 +1,5 @@
 // Al publicar cambios, subir el número de versión
-const CACHE = 'modos-launcher-v1';
+const CACHE = 'modos-launcher-v2';
 
 const LOCAL = [
     './',

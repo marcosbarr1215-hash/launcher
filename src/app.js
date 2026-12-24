@@ -114,11 +114,6 @@ function getFormattedDate() {
     return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
-function updateClock() {
-    const el = document.getElementById('statusTime');
-    if (el) el.textContent = '11:19';
-}
-
 let toastTimer = null;
 function showToast(msg) {
     const toast = document.getElementById('toast');
@@ -365,7 +360,6 @@ function render() {
         content.innerHTML = renderConfigView(mode);
     }
 
-    updateClock();
     if (state.view === 'home') {
         initSwipeHandlers();
     }
