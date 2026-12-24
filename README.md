@@ -1,34 +1,48 @@
-# Modos Launcher - Japandi Nocturno
+# Modos Launcher · Japandi Nocturno
 
-Prototipo interactivo de launcher móvil con estética **Japandi Nocturno / Grafito Cálido**, preparado para subir a GitHub Pages e instalarse como **PWA** (Android, Chrome/Edge y iOS Safari).
+Prototipo de launcher para celular con tres modos: **Trabajo**, **Estudio** y **Relajación**, en dark mode (Grafito Cálido).
 
-## Estructura del proyecto
+## Funciones
 
-```text
-.
-├── index.html              # Estructura principal, meta PWA y registro del Service Worker
-├── manifest.webmanifest    # Manifiesto de aplicación web instalable
-├── sw.js                   # Service Worker para soporte offline e instalación
-├── icons/                  # Íconos PNG (192, 512, maskable, apple-touch-icon) y SVG
+- Dos hojas deslizables por modo (principal y apps)
+- "Foco de ahora": hasta 3 tareas por sesión
+- Temporizador Pomodoro (Modo Estudio)
+- Notificación simulada de las 22:00
+- Configuración de apps por modo
+
+## Cómo usarlo
+
+Abrí `index.html` en el navegador. No requiere instalación ni compilación, pero sí conexión a internet (Tailwind, Google Fonts y Phosphor Icons se cargan por CDN).
+
+## Estructura
+
+```
+├── index.html
+├── manifest.webmanifest
+├── sw.js
+├── icons/
 ├── src/
-│   ├── styles.css          # Estilos, marco móvil, temas oscuros y transiciones
-│   └── app.js              # Estado, modos, swipe de 2 hojas, Pomodoro, tareas y config
-├── .gitignore
-└── README.md
+│   ├── styles.css
+│   ├── app.js
+│   └── pwa.js
+├── README.md
+└── .gitignore
 ```
 
-## Publicar en GitHub Pages (necesario para instalarla como PWA)
+## Publicar con GitHub Pages
 
-Las PWA solo se pueden instalar desde **HTTPS** o `localhost` (no abriendo `index.html` directo como archivo local).
+En el repositorio: **Settings → Pages → Deploy from a branch → `main` / `(root)`**.
 
-1. Subí todos estos archivos a un repositorio de GitHub.
-2. En **Settings → Pages**, elegí la rama `main` y la carpeta `/ (root)`.
-3. Abrí la URL HTTPS generada en tu celular:
-   - **Android / Chrome / Edge**: menú `⋮` → **Instalar aplicación** / **Agregar a la pantalla principal**.
-   - **iPhone / Safari**: botón **Compartir** → **Agregar a inicio**.
+## Instalar en el celular
 
-## Uso local
+Requiere HTTPS (GitHub Pages sirve). Abrí la URL publicada y:
 
-```bash
-npx serve .
-```
+- **Android (Chrome):** menú ⋮ → *Instalar app* o *Agregar a pantalla principal*.
+- **iPhone (Safari):** Compartir → *Agregar a inicio*.
+
+Para usarla sin conexión, abrila primero con internet y esperá unos segundos.
+
+## Notas
+
+- Es un prototipo: el estado no se guarda al recargar.
+- La hora de la barra de estado (11:19) es fija.
