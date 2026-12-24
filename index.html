@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modos Launcher - Japandi Nocturno</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tipografías: Plus Jakarta Sans + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Estilos personalizados -->
+    <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+
+    <!-- Marco del Smartphone -->
+    <div class="phone-frame">
+        <div id="phoneScreen" class="phone-screen theme-selector">
+            
+            <!-- Barra de Estado con Isla Dinámica en flujo normal -->
+            <div id="statusBar" class="flex justify-between items-center px-5 pt-2.5 pb-2 text-xs font-medium z-40 select-none shrink-0">
+                <span id="statusTime" class="w-12 font-semibold font-mono-num text-[11px] tracking-tight text-[#eceae4]">11:19</span>
+                <div class="dynamic-island">
+                    <div class="camera-lens"></div>
+                </div>
+                <div class="flex items-center justify-end gap-1.5 opacity-85 w-16 text-[#eceae4]">
+                    <i class="ph ph-wifi-high text-xs"></i>
+                    <span class="flex items-center gap-0.5 text-[10px] font-mono-num">
+                        84%
+                        <i class="ph ph-battery-high text-sm"></i>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Banner de Notificación Android (22:00 Cierre de jornada) -->
+            <div id="nightNotification" class="absolute top-12 left-3 right-3 z-50 transition-all duration-500 ease-out transform -translate-y-48 opacity-0 pointer-events-none">
+                <div class="rounded-2xl bg-[#1d1814]/95 backdrop-blur-xl border border-[#d4a373]/25 shadow-2xl p-3.5 text-[#f2ebe1]">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-[#d4a373]/15 text-[#d4a373] flex items-center justify-center shrink-0">
+                                <i class="ph-duotone ph-moon text-base"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[11px] font-semibold text-[#d4a373]">Modos Launcher</span>
+                                    <span class="text-[10px] text-[#a89f91] font-mono-num">· 22:00</span>
+                                </div>
+                                <p class="text-xs font-medium text-[#f2ebe1] leading-snug mt-0.5">
+                                    Ya son las 22:00 — Es tarde, terminó la jornada.
+                                </p>
+                            </div>
+                        </div>
+                        <button onclick="dismissNightNotification()" class="text-[#a89f91] hover:text-[#f2ebe1] p-1 -mr-1 -mt-1 transition" title="Descartar">
+                            <i class="ph ph-x text-sm"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2 mt-3 pl-10">
+                        <button onclick="switchToRelaxFromNotification()" class="px-3 py-1.5 rounded-full bg-[#d4a373]/15 hover:bg-[#d4a373]/25 text-[#e6c49e] border border-[#d4a373]/30 text-[11px] font-medium transition active:scale-95">
+                            Pasar a Modo Relajación
+                        </button>
+                        <button onclick="dismissNightNotification()" class="px-2.5 py-1.5 rounded-full text-[11px] text-[#a89f91] hover:text-[#f2ebe1] transition">
+                            Descartar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contenido Dinámico -->
+            <div id="screenContent" class="flex-1 min-h-0 overflow-y-auto no-scrollbar px-5 pt-2 pb-2 flex flex-col">
+                <!-- Se renderiza con JavaScript -->
+            </div>
+
+            <!-- Barra de gesto / Botón Inicio inferior -->
+            <div class="py-2.5 flex justify-center items-center z-40 shrink-0">
+                <button onclick="goHomeSelector()" title="Volver a selección de modo" class="w-32 h-1.5 rounded-full bg-[#eceae4] opacity-20 hover:opacity-45 transition-opacity cursor-pointer"></button>
+            </div>
+
+            <!-- Toast interno -->
+            <div id="toast" class="absolute bottom-14 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full text-xs font-medium shadow-xl pointer-events-none opacity-0 transition-all duration-300 z-50 whitespace-nowrap bg-[#eceae4] text-[#141519]">
+            </div>
+        </div>
+    </div>
+
+    <script src="src/app.js"></script>
+</body>
+</html>
