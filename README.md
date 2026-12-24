@@ -1,48 +1,23 @@
-# Modos Launcher · Japandi Nocturno
+# Modos Launcher (Android)
 
-Prototipo de launcher para celular con tres modos: **Trabajo**, **Estudio** y **Relajación**, en dark mode (Grafito Cálido).
+Launcher para Android 8 o superior, con modos Trabajo, Estudio y Relajación.
 
-## Funciones
+## Obtener el APK
 
-- Dos hojas deslizables por modo (principal y apps)
-- "Foco de ahora": hasta 3 tareas por sesión
-- Temporizador Pomodoro (Modo Estudio)
-- Notificación simulada de las 22:00
-- Configuración de apps por modo
+1. Creá un repositorio en GitHub y subí **todo** el contenido de esta carpeta a la rama `main`.
+2. Comprobá que exista `.github/workflows/build.yml`. Es una carpeta oculta: si no se subió, usá **Add file → Create new file**, escribí esa ruta y pegá su contenido.
+3. En la pestaña **Actions**, esperá a que "Compilar APK" termine en verde.
+4. Desde el celular, abrí **Releases** y descargá `modos-launcher.apk`. Si el repositorio es privado, iniciá sesión.
 
-## Cómo usarlo
+## Instalar y dejar como predeterminado
 
-Abrí `index.html` en el navegador. No requiere instalación ni compilación, pero sí conexión a internet (Tailwind, Google Fonts y Phosphor Icons se cargan por CDN).
+1. Abrí el APK y permití instalar apps de esa fuente.
+2. Abrí Modos Launcher, entrá a la configuración (ícono inferior) y tocá **Usar como launcher predeterminado**.
+3. Para volver al anterior: Ajustes → Apps → Apps predeterminadas → App de inicio.
 
-## Estructura
+## Limitaciones
 
-```
-├── index.html
-├── manifest.webmanifest
-├── sw.js
-├── icons/
-├── src/
-│   ├── styles.css
-│   ├── app.js
-│   └── pwa.js
-├── README.md
-└── .gitignore
-```
-
-## Publicar con GitHub Pages
-
-En el repositorio: **Settings → Pages → Deploy from a branch → `main` / `(root)`**.
-
-## Instalar en el celular
-
-Requiere HTTPS (GitHub Pages sirve). Abrí la URL publicada y:
-
-- **Android (Chrome):** menú ⋮ → *Instalar app* o *Agregar a pantalla principal*.
-- **iPhone (Safari):** Compartir → *Agregar a inicio*.
-
-Para usarla sin conexión, abrila primero con internet y esperá unos segundos.
-
-## Notas
-
-- Es un prototipo: el estado no se guarda al recargar.
-- Las apps son de muestra: al tocarlas aparece un aviso, no se abren.
+- La tarjeta "Próximo evento" es de muestra: no lee tu calendario.
+- El aviso de las 22:00 se prueba con la campana; no es automático.
+- No incluye widgets de Android.
+- La firma incluida es para uso personal, no para publicar en Play Store.
