@@ -1,84 +1,31 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Modos Launcher - Japandi Nocturno</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Tipografías: Plus Jakarta Sans + JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Phosphor Icons -->
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    <link rel="stylesheet" href="src/styles.css">
-    <!-- PWA -->
-    <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#0b0c0e">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Modos">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black">
-    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e0f12">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Launcher web por modos: Trabajo, Estudio y Relajación.">
+  <title>Modos Launcher - Japandi Nocturno</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
+  <link rel="stylesheet" href="./vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="./vendor/phosphor/regular.css">
+  <link rel="stylesheet" href="./vendor/phosphor/duotone.css">
+  <link rel="stylesheet" href="./vendor/phosphor/bold.css">
+  <link rel="stylesheet" href="./vendor/phosphor/fill.css">
+  <link rel="stylesheet" href="./src/styles.css">
 </head>
-<body>
+<body class="theme-selector">
+  <main id="app" class="app"></main>
 
-    <!-- Marco del Smartphone -->
-    <div class="phone-frame">
-        <div id="phoneScreen" class="phone-screen theme-selector">
-            
-            <!-- Banner de Notificación Android (22:00 Cierre de jornada) -->
-            <div id="nightNotification" style="margin-top: env(safe-area-inset-top)" class="absolute top-3 left-3 right-3 z-50 transition-all duration-500 ease-out transform -translate-y-48 opacity-0 pointer-events-none">
-                <div class="rounded-2xl bg-[#1d1814]/95 backdrop-blur-xl border border-[#d4a373]/25 shadow-2xl p-3.5 text-[#f2ebe1]">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-xl bg-[#d4a373]/15 text-[#d4a373] flex items-center justify-center shrink-0">
-                                <i class="ph-duotone ph-moon text-base"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-1.5">
-                                    <span class="text-[11px] font-semibold text-[#d4a373]">Modos Launcher</span>
-                                    <span class="text-[10px] text-[#a89f91] font-mono-num">· 22:00</span>
-                                </div>
-                                <p class="text-xs font-medium text-[#f2ebe1] leading-snug mt-0.5">
-                                    Ya son las 22:00 — Es tarde, terminó la jornada.
-                                </p>
-                            </div>
-                        </div>
-                        <button onclick="dismissNightNotification()" class="text-[#a89f91] hover:text-[#f2ebe1] p-1 -mr-1 -mt-1 transition" title="Descartar">
-                            <i class="ph ph-x text-sm"></i>
-                        </button>
-                    </div>
-                    <div class="flex items-center gap-2 mt-3 pl-10">
-                        <button onclick="switchToRelaxFromNotification()" class="px-3 py-1.5 rounded-full bg-[#d4a373]/15 hover:bg-[#d4a373]/25 text-[#e6c49e] border border-[#d4a373]/30 text-[11px] font-medium transition active:scale-95">
-                            Pasar a Modo Relajación
-                        </button>
-                        <button onclick="dismissNightNotification()" class="px-2.5 py-1.5 rounded-full text-[11px] text-[#a89f91] hover:text-[#f2ebe1] transition">
-                            Descartar
-                        </button>
-                    </div>
-                </div>
-            </div>
+  <aside id="nightBanner" class="night-banner" role="alertdialog" aria-labelledby="nightText" hidden></aside>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="sheet" class="sheet"></dialog>
 
-            <!-- Contenido Dinámico -->
-            <div id="screenContent" class="flex-1 min-h-0 overflow-y-auto no-scrollbar px-5 pt-2 pb-2 flex flex-col">
-                <!-- Se renderiza con JavaScript -->
-            </div>
-
-            <!-- Barra de gesto / Botón Inicio inferior -->
-            <div class="py-2.5 flex justify-center items-center z-40 shrink-0">
-                <button onclick="goHomeSelector()" title="Volver a selección de modo" class="w-32 h-1.5 rounded-full bg-[#eceae4] opacity-20 hover:opacity-45 transition-opacity cursor-pointer"></button>
-            </div>
-
-            <!-- Toast interno -->
-            <div id="toast" class="absolute bottom-14 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full text-xs font-medium shadow-xl pointer-events-none opacity-0 transition-all duration-300 z-50 whitespace-nowrap bg-[#eceae4] text-[#141519]">
-            </div>
-        </div>
-    </div>
-
-    <script src="src/app.js"></script>
-    <script src="src/pwa.js"></script>
+  <noscript><p class="boot-message">Modos Launcher necesita JavaScript.</p></noscript>
+  <script src="./src/boot.js"></script>
+  <script type="module" src="./src/app.js"></script>
 </body>
 </html>

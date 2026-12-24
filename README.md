@@ -1,23 +1,55 @@
-# Modos Launcher (Android)
+# Modos Launcher · Japandi Nocturno
 
-Launcher para Android 8 o superior, con modos Trabajo, Estudio y Relajación.
+Web app de inicio por modos (Trabajo, Estudio y Relajación). HTML, CSS y JavaScript (módulos ES), sin build ni dependencias en tiempo de ejecución: fuentes e íconos van incluidos.
 
-## Obtener el APK
+## Probar en local
 
-1. Creá un repositorio en GitHub y subí **todo** el contenido de esta carpeta a la rama `main`.
-2. Comprobá que exista `.github/workflows/build.yml`. Es una carpeta oculta: si no se subió, usá **Add file → Create new file**, escribí esa ruta y pegá su contenido.
-3. En la pestaña **Actions**, esperá a que "Compilar APK" termine en verde.
-4. Desde el celular, abrí **Releases** y descargá `modos-launcher.apk`. Si el repositorio es privado, iniciá sesión.
+```bash
+python3 -m http.server 8080
+# abrir http://localhost:8080
+```
 
-## Instalar y dejar como predeterminado
+No funciona con doble clic sobre `index.html`: los módulos ES necesitan un servidor. En Windows el comando suele ser `py -m http.server 8080`.
 
-1. Abrí el APK y permití instalar apps de esa fuente.
-2. Abrí Modos Launcher, entrá a la configuración (ícono inferior) y tocá **Usar como launcher predeterminado**.
-3. Para volver al anterior: Ajustes → Apps → Apps predeterminadas → App de inicio.
+## Publicar en GitHub Pages
 
-## Limitaciones
+1. Subí el contenido de esta carpeta a un repositorio.
+2. Settings → Pages → *Deploy from a branch* → `main` / `(root)`.
 
-- La tarjeta "Próximo evento" es de muestra: no lee tu calendario.
-- El aviso de las 22:00 se prueba con la campana; no es automático.
-- No incluye widgets de Android.
-- La firma incluida es para uso personal, no para publicar en Play Store.
+Con HTTPS se puede instalar como app y funciona sin conexión después de la primera visita.
+
+## Qué hace
+
+- Tres modos, cada uno con dos hojas (swipe, arrastre con mouse, puntos o flechas del teclado).
+- Apps por modo: activar, quitar, reordenar, editar nombre/enlace/ícono y agregar propias.
+- "Foco de ahora": hasta 3 tareas editables por modo.
+- Pomodoro 25/5 con descanso largo cada 4 focos, duraciones editables, sonido y aviso visual.
+- Aviso nocturno (22:00 por defecto) con prueba manual.
+- Evento y recordatorio nocturno editables.
+- Todo se guarda en `localStorage` (clave `modos-launcher:v1`), con opción de restaurar.
+
+## Límites del navegador
+
+| Función | Comportamiento |
+|---|---|
+| Aviso de las 22:00 | Se dispara con la app abierta (o al abrirla después, ese mismo día). Con la app cerrada, usá "Agregar al calendario" (.ics). |
+| Pomodoro cerrado | El tiempo se conserva; el aviso aparece al volver a abrir. En segundo plano el navegador puede demorarlo. |
+| Gmail, Spotify, etc. | Abren la versión web. Se puede guardar un enlace de app (`spotify:`); que abra depende del dispositivo. |
+| Juegos Retro | Sin destino por defecto: la app pide configurarlo. |
+| Cámara y grabadora | Requieren permiso y HTTPS o localhost. La cámara tiene alternativa por selector de archivos. No se guardan: descargalas. |
+| PDF | Se elige un archivo local y se abre en el visor del navegador. |
+| Notificaciones | Si no están permitidas o no existen, el aviso se ve dentro de la app. |
+
+El "Próximo evento" es manual: no se conecta a Google Calendar.
+
+## Estructura
+
+```
+index.html  manifest.webmanifest  sw.js
+src/     app.js (rutas y eventos) · views.js · store.js · data.js · pomodoro.js
+         notify.js · tools.js · ui.js · boot.js · styles.css
+assets/  íconos de la app
+vendor/  Plus Jakarta Sans, JetBrains Mono y Phosphor Icons (con sus licencias)
+```
+
+Si cambiás los archivos publicados, subí el número de `CACHE` en `sw.js`.

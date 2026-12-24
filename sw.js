@@ -1,87 +1,48 @@
-// Al publicar cambios, subir el número de versión
-const CACHE = 'modos-launcher-v2';
-
-const LOCAL = [
-    './',
-    'index.html',
-    'manifest.webmanifest',
-    'src/styles.css',
-    'src/app.js',
-    'src/pwa.js',
-    'icons/favicon-32.png',
-    'icons/apple-touch-icon.png',
-    'icons/icon-192.png',
-    'icons/icon-512.png',
-    'icons/maskable-192.png',
-    'icons/maskable-512.png'
+// Red primero (para no servir versiones viejas) y caché como respaldo sin conexión.
+const CACHE = 'modos-launcher-v1';
+const FILES = [
+  './', './index.html', './manifest.webmanifest',
+  './src/styles.css', './src/boot.js', './src/app.js', './src/data.js', './src/store.js', './src/ui.js',
+  './src/views.js', './src/tools.js', './src/notify.js', './src/pomodoro.js',
+  './assets/icons/icon-192.png', './assets/icons/icon-512.png', './assets/icons/maskable-512.png',
+  './vendor/fonts/fonts.css',
+  ...['300', '400', '500', '600', '700'].map((w) => `./vendor/fonts/plus-jakarta-sans-latin-${w}-normal.woff2`),
+  ...['400', '500', '600'].map((w) => `./vendor/fonts/jetbrains-mono-latin-${w}-normal.woff2`),
+  ...['regular', 'duotone', 'bold', 'fill'].map((n) => `./vendor/phosphor/${n}.css`),
+  ...['', '-Duotone', '-Bold', '-Fill'].map((n) => `./vendor/phosphor/Phosphor${n}.woff2`),
 ];
 
-const CDN_HOSTS = [
-    'cdn.tailwindcss.com',
-    'fonts.googleapis.com',
-    'fonts.gstatic.com',
-    'unpkg.com'
-];
-
-self.addEventListener('install', (event) => {
-    event.waitUntil(
-        caches.open(CACHE).then((c) => c.addAll(LOCAL)).then(() => self.skipWaiting())
-    );
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 
-self.addEventListener('activate', (event) => {
-    event.waitUntil(
-        caches.keys()
-            .then((keys) => Promise.all(
-                keys.filter((k) => k.startsWith('modos-launcher-') && k !== CACHE)
-                    .map((k) => caches.delete(k))
-            ))
-            .then(() => self.clients.claim())
-    );
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('modos-launcher-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
 });
 
-self.addEventListener('message', (event) => {
-    if (event.data?.type !== 'cache') return;
-    event.waitUntil(caches.open(CACHE).then((cache) => Promise.all(
-        event.data.urls
-            .filter((u) => CDN_HOSTS.includes(new URL(u).hostname))
-            .map(async (url) => {
-                if (await cache.match(url)) return;
-                try {
-                    let res;
-                    try { res = await fetch(url, { mode: 'cors' }); }
-                    catch { res = await fetch(url, { mode: 'no-cors' }); }
-                    if (res.ok || res.type === 'opaque') await cache.put(url, res);
-                } catch { /* sin conexión: se intenta la próxima vez */ }
-            })
-    )));
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(
+    fetch(e.request)
+      .then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copy));
+        }
+        return response;
+      })
+      .catch(async () => (await caches.match(e.request, { ignoreSearch: true })) || Response.error()),
+  );
 });
 
-async function fromNetwork(request) {
-    const res = await fetch(request);
-    if (res.ok || res.type === 'opaque') {
-        const cache = await caches.open(CACHE);
-        await cache.put(request, res.clone());
-    }
-    return res;
-}
-
-self.addEventListener('fetch', (event) => {
-    const { request } = event;
-    if (request.method !== 'GET') return;
-    const url = new URL(request.url);
-
-    if (url.origin === self.location.origin) {
-        // Archivos propios: primero la red, caché si no hay conexión
-        event.respondWith(
-            fromNetwork(request).catch(async () =>
-                (await caches.match(request, { ignoreSearch: true })) || Response.error()
-            )
-        );
-    } else if (CDN_HOSTS.includes(url.hostname)) {
-        // CDN: primero la caché
-        event.respondWith(
-            caches.match(request, { ignoreVary: true }).then((hit) => hit || fromNetwork(request))
-        );
-    }
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      .then((list) => (list[0] ? list[0].focus() : self.clients.openWindow('./'))),
+  );
 });

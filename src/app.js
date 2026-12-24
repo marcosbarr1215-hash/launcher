@@ -1,731 +1,447 @@
-// --- CATÁLOGO DE APPS (Phosphor Icons) ---
-const ALL_APPS = [
-    { id: 'gmail', name: 'Gmail', icon: 'ph-duotone ph-envelope-simple', category: 'Trabajo' },
-    { id: 'calendar', name: 'Calendar', icon: 'ph-duotone ph-calendar-blank', category: 'Trabajo' },
-    { id: 'drive', name: 'Google Drive', icon: 'ph-duotone ph-hard-drives', category: 'Productividad' },
-    { id: 'sheets', name: 'Sheets', icon: 'ph-duotone ph-table', category: 'Trabajo' },
-    { id: 'wabiz', name: 'WA Business', icon: 'ph-duotone ph-whatsapp-logo', category: 'Trabajo' },
-    { id: 'metronomo', name: 'Reloj / Foco', icon: 'ph-duotone ph-timer', category: 'Utilidades' },
-    { id: 'notas', name: 'Notas', icon: 'ph-duotone ph-note-pencil', category: 'Productividad' },
-    { id: 'pomodoro', name: 'Pomodoro', icon: 'ph-duotone ph-clock', category: 'Estudio', isPomodoro: true },
-    { id: 'pdf', name: 'PDF Reader', icon: 'ph-duotone ph-book-open', category: 'Estudio' },
-    { id: 'diccionario', name: 'Diccionario', icon: 'ph-duotone ph-translate', category: 'Estudio' },
-    { id: 'grabadora', name: 'Grabadora', icon: 'ph-duotone ph-microphone', category: 'Estudio' },
-    { id: 'spotify', name: 'Spotify', icon: 'ph-duotone ph-spotify-logo', category: 'Ocio' },
-    { id: 'crunchyroll', name: 'Crunchyroll', icon: 'ph-duotone ph-television-simple', category: 'Ocio' },
-    { id: 'youtube', name: 'YouTube', icon: 'ph-duotone ph-youtube-logo', category: 'Ocio' },
-    { id: 'libros', name: 'Lectura', icon: 'ph-duotone ph-bookmark-simple', category: 'Ocio' },
-    { id: 'meditacion', name: 'Meditación', icon: 'ph-duotone ph-wind', category: 'Bienestar' },
-    { id: 'retro', name: 'Juegos Retro', icon: 'ph-duotone ph-game-controller', category: 'Ocio' },
-    { id: 'camara', name: 'Cámara', icon: 'ph-duotone ph-camera', category: 'Sistema' },
-    { id: 'ajustes', name: 'Ajustes', icon: 'ph-duotone ph-gear-six', category: 'Sistema' }
-];
+// Punto de entrada: rutas, render y eventos.
+import { MODE_IDS, MODES, MAX_TASKS, CUSTOM_ICONS } from './data.js';
+import * as store from './store.js';
+import { $, esc, uid, toast, openSheet, closeSheet, initSheet, download, normalizeUrl, openUrl } from './ui.js';
+import * as notify from './notify.js';
+import * as pomo from './pomodoro.js';
+import { TOOLS, unconfigured } from './tools.js';
+import { selectorView, homeView, configView, eventStatus } from './views.js';
 
-// --- DEFINICIÓN DE MODOS (JAPANDI NOCTURNO / GRAFITO CÁLIDO) ---
-const MODES = {
-    trabajo: {
-        id: 'trabajo',
-        name: 'Modo Trabajo',
-        shortName: 'Trabajo',
-        icon: 'ph-duotone ph-briefcase',
-        themeClass: 'theme-trabajo',
-        cardClass: 'card-trabajo',
-        isLight: false,
-        iconBoxClass: 'bg-[#7d97b0]/15 text-[#9eb4c9]',
-        badgeClass: 'bg-[#7d97b0]/15 text-[#b5c6d6] font-mono-num',
-        pillClass: 'bg-[#1d2026]/90 text-[#b5c6d6] border border-[#7d97b0]/25',
-        accentBtnClass: 'bg-[#7d97b0] text-[#111317] hover:bg-[#94adc4]',
-        checkClass: 'bg-[#8fa6bc] border-[#8fa6bc] text-[#111317]',
-        borderSubtle: 'border-[#cbc6bc]/12',
-        accentText: 'text-[#9eb4c9]',
-        defaultApps: ['gmail', 'calendar', 'drive', 'sheets', 'wabiz', 'metronomo', 'notas']
-    },
-    estudio: {
-        id: 'estudio',
-        name: 'Modo Estudio',
-        shortName: 'Estudio',
-        icon: 'ph-duotone ph-graduation-cap',
-        themeClass: 'theme-estudio',
-        cardClass: 'card-estudio',
-        isLight: false,
-        iconBoxClass: 'bg-[#8aa38c]/15 text-[#a3baa5]',
-        badgeClass: 'bg-[#8aa38c]/15 text-[#b7cab8] font-mono-num',
-        pillClass: 'bg-[#1c211e]/90 text-[#b7cab8] border border-[#8aa38c]/25',
-        accentBtnClass: 'bg-[#8aa38c] text-[#111412] hover:bg-[#9db59f]',
-        checkClass: 'bg-[#94ad96] border-[#94ad96] text-[#111412]',
-        borderSubtle: 'border-[#c4ccc2]/12',
-        accentText: 'text-[#a3baa5]',
-        defaultApps: ['pomodoro', 'pdf', 'drive', 'diccionario', 'notas', 'grabadora']
-    },
-    relajacion: {
-        id: 'relajacion',
-        name: 'Modo Relajación',
-        shortName: 'Relajación',
-        icon: 'ph-duotone ph-moon',
-        themeClass: 'theme-relajacion',
-        cardClass: 'card-relajacion',
-        isLight: false,
-        iconBoxClass: 'bg-[#d4a373]/15 text-[#deb387]',
-        badgeClass: 'bg-[#d4a373]/15 text-[#e6c49e] font-mono-num',
-        pillClass: 'bg-[#241e19]/90 text-[#e6c49e] border border-[#d4a373]/25',
-        accentBtnClass: 'bg-[#d4a373] text-[#161310] hover:bg-[#e0b489]',
-        checkClass: 'bg-[#d4a373] border-[#d4a373] text-[#161310]',
-        borderSubtle: 'border-[#d6c7b2]/13',
-        accentText: 'text-[#deb387]',
-        defaultApps: ['spotify', 'crunchyroll', 'youtube', 'libros', 'meditacion', 'retro']
-    }
-};
+const root = $('#app');
+const banner = $('#nightBanner');
+let route = { view: 'selector', mode: null, page: 0 };
+let configReturn = '#/';
 
-// --- ESTADO GLOBAL ---
-let state = {
-    view: 'selector',
-    activeMode: null,
-    activePage: 0,
-    appsDrawerOpen: true,
-    layout: 'grid',
-    configModeTab: 'trabajo',
-    focusExpanded: true,
-    modeApps: {
-        trabajo: [...MODES.trabajo.defaultApps],
-        estudio: [...MODES.estudio.defaultApps],
-        relajacion: [...MODES.relajacion.defaultApps]
-    },
-    sessionTasks: {
-        trabajo: [
-            { id: 1, text: 'Responder correos urgentes', done: false },
-            { id: 2, text: 'Preparar resumen semanal', done: true }
-        ],
-        estudio: [
-            { id: 3, text: 'Leer capítulo 4 del PDF', done: false }
-        ],
-        relajacion: []
-    },
-    pomodoro: {
-        seconds: 25 * 60,
-        running: false,
-        intervalId: null
-    }
-};
-
-// --- FUNCIONES AUXILIARES ---
-function getFormattedDate() {
-    const now = new Date();
-    const str = now.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
-    return str.charAt(0).toUpperCase() + str.slice(1);
+/* ---------- Rutas (permiten usar "atrás" del navegador) ---------- */
+function parseRoute() {
+  const [a, b] = location.hash.replace(/^#\/?/, '').split('/');
+  if (a === 'config') return { view: 'config', mode: MODE_IDS.includes(b) ? b : 'trabajo', page: 0 };
+  if (MODE_IDS.includes(a)) return { view: 'home', mode: a, page: b === 'apps' ? 1 : 0 };
+  return { view: 'selector', mode: null, page: 0 };
 }
 
-let toastTimer = null;
-function showToast(msg) {
-    const toast = document.getElementById('toast');
-    if (!toast) return;
-    toast.textContent = msg;
-    toast.className = 'absolute bottom-14 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full text-xs font-medium shadow-xl pointer-events-none transition-all duration-300 z-50 whitespace-nowrap opacity-100 bg-[#eceae4] text-[#141519]';
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-        toast.classList.remove('opacity-100');
-        toast.classList.add('opacity-0');
-    }, 2200);
+const go = (hash) => { if (location.hash === hash) onRoute(); else location.hash = hash; };
+const modeHash = (mode, page = 0) => `#/${mode}${page ? '/apps' : ''}`;
+
+function onRoute() {
+  closeSheet();
+  route = parseRoute();
+  if (route.view === 'home' && store.state.activeMode !== route.mode) {
+    store.state.activeMode = route.mode;
+    store.save();
+  }
+  render(false);
 }
 
-// --- NOTIFICACIÓN 22:00 ---
-function triggerNightNotification() {
-    const banner = document.getElementById('nightNotification');
-    if (!banner) return;
-    banner.classList.remove('-translate-y-48', 'opacity-0', 'pointer-events-none');
-    banner.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
+/* ---------- Render ---------- */
+function nightInfo() {
+  const next = notify.nextNightAlert();
+  if (!next) return 'Aviso nocturno desactivado';
+  const day = next.toDateString() === new Date().toDateString() ? 'hoy' : 'mañana';
+  return `Aviso nocturno: ${day} a las ${store.state.night.time}`;
 }
 
-function dismissNightNotification() {
-    const banner = document.getElementById('nightNotification');
-    if (!banner) return;
-    banner.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
-    banner.classList.add('-translate-y-48', 'opacity-0', 'pointer-events-none');
+function render(keepPosition = true) {
+  const focused = document.activeElement;
+  const focusKey = focused && root.contains(focused) ? focusSelector(focused) : null;
+  const scroll = keepPosition ? [window.scrollY, ...[...root.querySelectorAll('.page')].map((p) => p.scrollTop)] : [0];
+
+  const draft = $('#taskInput', root)?.value;
+  const theme = route.view === 'selector' ? 'selector' : route.mode;
+  document.body.className = `theme-${theme}`;
+
+  if (route.view === 'home') root.innerHTML = homeView(route.mode, route.page, nightInfo());
+  else if (route.view === 'config') root.innerHTML = configView(route.mode, nightInfo(), notify.notificationStatus());
+  else root.innerHTML = selectorView();
+
+  if (route.view === 'home') initPages();
+  if (keepPosition && draft && $('#taskInput', root)) $('#taskInput', root).value = draft;
+  window.scrollTo(0, scroll[0]);
+  root.querySelectorAll('.page').forEach((p, i) => { p.scrollTop = scroll[i + 1] || 0; });
+  if (focusKey) $(focusKey, root)?.focus({ preventScroll: true });
 }
 
-function switchToRelaxFromNotification() {
-    dismissNightNotification();
-    selectMode('relajacion');
-    showToast('Modo Relajación activado');
+function focusSelector(el) {
+  if (el.id) return `#${el.id}`;
+  const { action, id, mode, dir } = el.dataset;
+  if (!action) return null;
+  return `[data-action="${action}"]${id ? `[data-id="${id}"]` : ''}${mode ? `[data-mode="${mode}"]` : ''}${dir ? `[data-dir="${dir}"]` : ''}`;
 }
 
-// --- NAVEGACIÓN ---
-function goHomeSelector() {
-    state.view = 'selector';
-    render();
-}
-
-function selectMode(modeId) {
-    state.activeMode = modeId;
-    state.activePage = 0;
-    state.view = 'home';
-    render();
-}
-
-function openConfig(modeId = null) {
-    state.configModeTab = modeId || state.activeMode || 'trabajo';
-    state.view = 'config';
-    render();
-}
-
-function setHomePage(pageIndex) {
-    state.activePage = pageIndex === 1 ? 1 : 0;
-    const track = document.getElementById('pagesTrack');
-    if (track) {
-        track.style.transform = `translateX(-${state.activePage * 50}%)`;
-    }
-    const dot0 = document.getElementById('pageDot0');
-    const dot1 = document.getElementById('pageDot1');
-    if (dot0 && dot1) {
-        dot0.className = `${state.activePage === 0 ? 'w-5 h-1.5 opacity-85' : 'w-1.5 h-1.5 opacity-25 hover:opacity-55'} rounded-full bg-[#eceae4] transition-all cursor-pointer`;
-        dot1.className = `${state.activePage === 1 ? 'w-5 h-1.5 opacity-85' : 'w-1.5 h-1.5 opacity-25 hover:opacity-55'} rounded-full bg-[#eceae4] transition-all cursor-pointer`;
-    }
-}
-
-function toggleAppsDrawer() {
-    state.appsDrawerOpen = !state.appsDrawerOpen;
-    render();
-}
-
-function toggleLayout() {
-    state.layout = state.layout === 'grid' ? 'list' : 'grid';
-    render();
-}
-
-function openApp(appId) {
-    const app = ALL_APPS.find(a => a.id === appId);
-    if (!app) return;
-    if (app.isPomodoro && state.view === 'home' && state.activeMode === 'estudio') {
-        togglePomodoro();
-        return;
-    }
-    showToast(`Abriendo ${app.name}...`);
-}
-
-// --- LISTA "FOCO DE AHORA" ---
-function toggleFocusCard() {
-    state.focusExpanded = !state.focusExpanded;
-    render();
-}
-
-function addSessionTask(event) {
-    event.preventDefault();
-    if (!state.activeMode) return;
-    const input = document.getElementById('sessionTaskInput');
-    if (!input) return;
-    const text = input.value.trim();
-    if (!text) return;
-
-    const tasks = state.sessionTasks[state.activeMode];
-    if (tasks.length >= 3) {
-        showToast('Máximo 3 tareas por sesión');
-        return;
-    }
-    tasks.push({ id: Date.now(), text, done: false });
-    input.value = '';
-    render();
-}
-
-function toggleSessionTask(taskId) {
-    if (!state.activeMode) return;
-    const task = state.sessionTasks[state.activeMode].find(t => t.id === taskId);
-    if (task) {
-        task.done = !task.done;
-        render();
-    }
-}
-
-function deleteSessionTask(taskId) {
-    if (!state.activeMode) return;
-    state.sessionTasks[state.activeMode] = state.sessionTasks[state.activeMode].filter(t => t.id !== taskId);
-    render();
-}
-
-function clearSessionTasks() {
-    if (!state.activeMode) return;
-    state.sessionTasks[state.activeMode] = [];
-    showToast('Lista limpiada');
-    render();
-}
-
-// --- POMODORO (MODO ESTUDIO) ---
-function formatPomodoro(sec) {
-    const m = String(Math.floor(sec / 60)).padStart(2, '0');
-    const s = String(sec % 60).padStart(2, '0');
-    return `${m}:${s}`;
-}
-
-function togglePomodoro() {
-    if (state.pomodoro.running) {
-        clearInterval(state.pomodoro.intervalId);
-        state.pomodoro.running = false;
-        state.pomodoro.intervalId = null;
-    } else {
-        state.pomodoro.running = true;
-        state.pomodoro.intervalId = setInterval(() => {
-            if (state.pomodoro.seconds > 0) {
-                state.pomodoro.seconds--;
-                const el = document.getElementById('pomodoroDisplay');
-                if (el) el.textContent = formatPomodoro(state.pomodoro.seconds);
-            } else {
-                clearInterval(state.pomodoro.intervalId);
-                state.pomodoro.running = false;
-                state.pomodoro.intervalId = null;
-                showToast('¡Pomodoro completado!');
-                render();
-            }
-        }, 1000);
-    }
-    render();
-}
-
-function resetPomodoro() {
-    clearInterval(state.pomodoro.intervalId);
-    state.pomodoro.running = false;
-    state.pomodoro.intervalId = null;
-    state.pomodoro.seconds = 25 * 60;
-    render();
-}
-
-// --- CONFIGURACIÓN DE APPS ---
-function toggleAppInMode(modeId, appId) {
-    const list = state.modeApps[modeId];
-    const idx = list.indexOf(appId);
-    if (idx > -1) {
-        list.splice(idx, 1);
-    } else {
-        list.push(appId);
-    }
-    render();
-}
-
-// --- SWIPE HORIZONTAL (TOUCH + MOUSE DRAG) ---
-let swipeStartX = 0;
-let swipeCurrentX = 0;
-let isSwiping = false;
-
-function initSwipeHandlers() {
-    const viewport = document.getElementById('pagesViewport');
-    if (!viewport) return;
-
-    const onStart = (x) => {
-        isSwiping = true;
-        swipeStartX = x;
-        swipeCurrentX = x;
-    };
-    const onMove = (x) => {
-        if (!isSwiping) return;
-        swipeCurrentX = x;
-    };
-    const onEnd = () => {
-        if (!isSwiping) return;
-        const delta = swipeCurrentX - swipeStartX;
-        isSwiping = false;
-        if (delta < -45 && state.activePage === 0) {
-            setHomePage(1);
-        } else if (delta > 45 && state.activePage === 1) {
-            setHomePage(0);
-        }
-    };
-
-    viewport.addEventListener('touchstart', (e) => onStart(e.touches[0].clientX), { passive: true });
-    viewport.addEventListener('touchmove', (e) => onMove(e.touches[0].clientX), { passive: true });
-    viewport.addEventListener('touchend', onEnd);
-
-    viewport.addEventListener('mousedown', (e) => {
-        if (e.target.closest('button, input, form')) return;
-        onStart(e.clientX);
+/* ---------- Hojas deslizables ---------- */
+function initPages() {
+  const pages = $('#pages');
+  const setDots = () => {
+    root.querySelectorAll('.dot').forEach((d, i) => {
+      d.classList.toggle('on', i === route.page);
+      d.toggleAttribute('aria-current', i === route.page);
     });
-    viewport.addEventListener('mousemove', (e) => onMove(e.clientX));
-    viewport.addEventListener('mouseup', onEnd);
-    viewport.addEventListener('mouseleave', () => { isSwiping = false; });
+    root.querySelectorAll('.page').forEach((p, i) => { p.inert = i !== route.page; });
+  };
+  pages.scrollLeft = route.page * pages.clientWidth;
+  setDots();
+
+  pages.addEventListener('scroll', () => {
+    const page = Math.round(pages.scrollLeft / pages.clientWidth);
+    if (page === route.page || !pages.clientWidth) return;
+    route.page = page;
+    setDots();
+    history.replaceState(null, '', modeHash(route.mode, page));
+  }, { passive: true });
+
+  pages.addEventListener('keydown', (e) => {
+    if (e.target.matches('input')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); goPage(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goPage(0); }
+  });
+
+  // Arrastre con mouse (en pantallas táctiles el scroll-snap ya resuelve el swipe).
+  let startX = null;
+  pages.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && !e.target.closest('button, input, form, progress')) startX = e.clientX;
+  });
+  pages.addEventListener('pointerup', (e) => {
+    if (startX === null) return;
+    const delta = e.clientX - startX;
+    startX = null;
+    if (Math.abs(delta) > 45) goPage(delta < 0 ? 1 : 0);
+  });
+  pages.addEventListener('pointerleave', () => { startX = null; });
 }
 
-// --- RENDER PRINCIPAL ---
-function render() {
-    const screen = document.getElementById('phoneScreen');
-    const content = document.getElementById('screenContent');
-
-    screen.className = 'phone-screen';
-
-    if (state.view === 'selector') {
-        screen.classList.add('theme-selector');
-        content.innerHTML = renderSelectorView();
-    } else if (state.view === 'home') {
-        const mode = MODES[state.activeMode];
-        screen.classList.add(mode.themeClass);
-        content.innerHTML = renderHomeView(mode);
-    } else if (state.view === 'config') {
-        const mode = MODES[state.activeMode || 'trabajo'];
-        screen.classList.add(mode.themeClass);
-        content.innerHTML = renderConfigView(mode);
-    }
-
-    if (state.view === 'home') {
-        initSwipeHandlers();
-    }
+function goPage(page) {
+  const pages = $('#pages');
+  pages.scrollTo({ left: page * pages.clientWidth, behavior: 'smooth' });
 }
 
-// 1. Pantalla de Selección de Modo (SIN descripciones, solo icono, badge y nombre)
-function renderSelectorView() {
-    return `
-        <div class="w-full flex-1 flex flex-col justify-center items-center fade-in-up">
-            <div class="flex flex-col gap-3 w-full">
-                <!-- Modo Trabajo -->
-                <button onclick="selectMode('trabajo')" class="group text-left p-4 rounded-2xl border-0 bg-[#1d2026]/85 hover:bg-[#23272f]/90 transition-all active:scale-[0.98] shadow-lg w-full">
-                    <div class="flex items-center justify-between">
-                        <div class="w-9 h-9 rounded-xl bg-[#7d97b0]/15 text-[#9eb4c9] flex items-center justify-center group-hover:scale-105 transition-transform">
-                            <i class="ph-duotone ph-briefcase text-lg"></i>
-                        </div>
-                        <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-[#7d97b0]/15 text-[#b5c6d6] font-mono-num">
-                            ${state.modeApps.trabajo.length} apps
-                        </span>
-                    </div>
-                    <h2 class="text-[15px] font-semibold text-[#eceae4] mt-3 tracking-tight">Modo Trabajo</h2>
-                </button>
-
-                <!-- Modo Estudio -->
-                <button onclick="selectMode('estudio')" class="group text-left p-4 rounded-2xl border-0 bg-[#1c211e]/85 hover:bg-[#222924]/90 transition-all active:scale-[0.98] shadow-lg w-full">
-                    <div class="flex items-center justify-between">
-                        <div class="w-9 h-9 rounded-xl bg-[#8aa38c]/15 text-[#a3baa5] flex items-center justify-center group-hover:scale-105 transition-transform">
-                            <i class="ph-duotone ph-graduation-cap text-lg"></i>
-                        </div>
-                        <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-[#8aa38c]/15 text-[#b7cab8] font-mono-num">
-                            ${state.modeApps.estudio.length} apps
-                        </span>
-                    </div>
-                    <h2 class="text-[15px] font-semibold text-[#e8ece9] mt-3 tracking-tight">Modo Estudio</h2>
-                </button>
-
-                <!-- Modo Relajación -->
-                <button onclick="selectMode('relajacion')" class="group text-left p-4 rounded-2xl border-0 bg-[#241e19]/85 hover:bg-[#2c241d]/90 transition-all active:scale-[0.98] shadow-lg w-full">
-                    <div class="flex items-center justify-between">
-                        <div class="w-9 h-9 rounded-xl bg-[#d4a373]/15 text-[#deb387] flex items-center justify-center group-hover:scale-105 transition-transform">
-                            <i class="ph-duotone ph-moon text-lg"></i>
-                        </div>
-                        <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-[#d4a373]/15 text-[#e6c49e] font-mono-num">
-                            ${state.modeApps.relajacion.length} apps
-                        </span>
-                    </div>
-                    <h2 class="text-[15px] font-semibold text-[#f2ebe1] mt-3 tracking-tight">Modo Relajación</h2>
-                </button>
-
-                <div class="text-center pt-2">
-                    <button onclick="openConfig('trabajo')" title="Configurar aplicaciones por modo" aria-label="Configurar aplicaciones por modo" class="inline-flex items-center justify-center p-2 rounded-full text-[#a8a298] hover:text-[#eceae4] transition-colors">
-                        <i class="ph ph-sliders-horizontal text-base"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-    `;
+/* ---------- Aviso nocturno ---------- */
+function showNightBanner(isTest) {
+  const { time } = store.state.night;
+  banner.innerHTML = `
+    <div class="night-head">
+      <span class="icon-box"><i class="ph-duotone ph-moon"></i></span>
+      <div>
+        <p class="night-meta">Modos Launcher <span class="mono">· ${time}</span>${isTest ? ' · prueba' : ''}</p>
+        <p id="nightText">Ya son las ${time} — Es tarde, terminó la jornada.</p>
+      </div>
+      <button type="button" class="icon-btn small" data-action="dismiss-night" aria-label="Descartar" title="Descartar"><i class="ph ph-x"></i></button>
+    </div>
+    <div class="row">
+      <button type="button" class="btn primary" data-action="relax">Pasar a Modo Relajación</button>
+      <button type="button" class="btn ghost" data-action="dismiss-night">Descartar</button>
+    </div>`;
+  banner.hidden = false;
 }
 
-// 2. Pantalla del Modo Activo (2 Hojas Deslizables)
-function renderHomeView(mode) {
-    const apps = state.modeApps[mode.id]
-        .map(id => ALL_APPS.find(a => a.id === id))
-        .filter(Boolean);
+async function fireNight(isTest = false) {
+  closeSheet();
+  showNightBanner(isTest);
+  if (isTest && notify.notificationStatus() === 'default') await notify.requestPermission();
+  await notify.systemNotify('Modos Launcher', `Ya son las ${store.state.night.time} — Es tarde, terminó la jornada.`);
+  if (route.view === 'config') render();
+}
 
-    // Widget contextual por modo
-    let widgetHtml = '';
-    if (mode.id === 'trabajo') {
-        widgetHtml = `
-            <div class="p-4 rounded-2xl ${mode.cardClass} mb-4">
-                <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[10px] uppercase tracking-widest font-semibold text-[#9eb4c9]">Próximo evento</span>
-                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#7d97b0]/15 text-[#b5c6d6] font-medium font-mono-num">En 20 min</span>
-                </div>
-                <p class="text-sm font-semibold text-[#eceae4] tracking-tight">Reunión de seguimiento semanal</p>
-                <p class="text-[11px] text-[#a8a59e] mt-1 font-mono-num">Google Meet · 11:25 – 12:00</p>
-            </div>
-        `;
-    } else if (mode.id === 'estudio') {
-        widgetHtml = `
-            <div class="p-4 rounded-2xl ${mode.cardClass} mb-4">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <span class="text-[10px] uppercase tracking-widest text-[#a3baa5] font-semibold">Temporizador Pomodoro</span>
-                        <div id="pomodoroDisplay" class="text-3xl font-medium tracking-tight mt-0.5 font-mono-num text-[#e8ece9]">
-                            ${formatPomodoro(state.pomodoro.seconds)}
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button onclick="togglePomodoro()" class="w-10 h-10 rounded-full ${mode.accentBtnClass} flex items-center justify-center shadow-sm active:scale-95 transition">
-                            <i class="ph-fill ${state.pomodoro.running ? 'ph-pause' : 'ph-play'} text-base"></i>
-                        </button>
-                        <button onclick="resetPomodoro()" class="w-9 h-9 rounded-full bg-[#8aa38c]/15 text-[#d7e2d8] flex items-center justify-center hover:bg-[#8aa38c]/25 transition" title="Reiniciar">
-                            <i class="ph ph-arrow-counter-clockwise text-sm"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        `;
+/* ---------- Pomodoro y reloj general ---------- */
+function paintTimer() {
+  const display = $('#pomodoroDisplay');
+  if (display) {
+    display.textContent = pomo.format(pomo.remaining());
+    $('#pomodoroProgress').value = pomo.duration() - pomo.remaining();
+  }
+  document.title = store.state.pomodoro.running
+    ? `${pomo.format(pomo.remaining())} · ${pomo.PHASES[store.state.pomodoro.phase]}`
+    : 'Modos Launcher - Japandi Nocturno';
+}
+
+function onPhaseEnd(ended) {
+  const next = pomo.PHASES[store.state.pomodoro.phase];
+  const message = `${ended} terminado. Sigue: ${next}.`;
+  if (store.state.pomodoro.sound) notify.chime();
+  navigator.vibrate?.([200, 100, 200]);
+  notify.systemNotify('Pomodoro', message);
+  if (route.view === 'home') render();
+  toast(message);
+  document.body.classList.add('flash');
+  setTimeout(() => document.body.classList.remove('flash'), 2400);
+}
+
+let lastDay = notify.dayKey();
+function heartbeat() {
+  const ended = pomo.tick();
+  if (ended) onPhaseEnd(ended);
+  paintTimer();
+  notify.checkNightAlert(() => fireNight());
+  const status = $('#eventStatus');
+  if (status) status.textContent = eventStatus();
+  const night = $('#nightState');
+  if (night) night.textContent = nightInfo();
+  if (lastDay !== notify.dayKey()) { lastDay = notify.dayKey(); render(); }
+}
+
+/* ---------- Formularios en hoja modal ---------- */
+function formSheet(title, fields, onSubmit, extra = '') {
+  openSheet(title, `<form class="stack" novalidate>${fields}<button class="btn primary">Guardar</button>${extra}</form>`, (sheet) => {
+    const form = $('form', sheet);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      if (onSubmit(Object.fromEntries(new FormData(form))) === false) return;
+      store.save();
+      closeSheet();
+      render();
+      toast('Guardado');
+    });
+  });
+}
+
+function editEvent() {
+  const e = store.state.event;
+  formSheet('Próximo evento', `
+    <label>Título<input name="title" required maxlength="60" value="${esc(e.title)}"></label>
+    <label>Lugar<input name="place" required maxlength="30" value="${esc(e.place)}"></label>
+    <label>Enlace (opcional)<input name="url" value="${esc(e.url)}" placeholder="https://"></label>
+    <div class="row">
+      <label>Empieza<input type="time" name="start" required value="${e.start}"></label>
+      <label>Termina<input type="time" name="end" required value="${e.end}"></label>
+    </div>`, (data) => {
+    const url = normalizeUrl(data.url);
+    if (url === null) { toast('Enlace no válido'); return false; }
+    store.state.event = { ...data, url };
+  });
+}
+
+function editQuote() {
+  formSheet('Recordatorio nocturno', `<label>Texto<textarea name="quote" rows="4" maxlength="160" required>${esc(store.state.quote)}</textarea></label>`,
+    ({ quote }) => { store.state.quote = quote.trim() || store.state.quote; });
+}
+
+function editPomodoro() {
+  const { minutes, sound } = store.state.pomodoro;
+  const field = (name, label, max) => `<label>${label} (min)<input type="number" name="${name}" min="1" max="${max}" step="1" required value="${minutes[name]}"></label>`;
+  formSheet('Pomodoro', `
+    ${field('focus', 'Foco', 180)}${field('short', 'Descanso corto', 60)}${field('long', 'Descanso largo', 90)}
+    <label class="line"><span>Sonido al terminar</span><input type="checkbox" name="sound" ${sound ? 'checked' : ''}></label>
+    <div class="row wrap">
+      <button type="button" class="btn" id="testSound">Probar sonido</button>
+      <button type="button" class="btn" id="pomoPermission">Permitir notificaciones</button>
+    </div>`, (data) => {
+    store.state.pomodoro.sound = data.sound === 'on';
+    pomo.setMinutes({ focus: Number(data.focus), short: Number(data.short), long: Number(data.long) });
+  });
+  $('#testSound').addEventListener('click', () => { if (!notify.chime()) toast('Este navegador no permite reproducir audio'); });
+  $('#pomoPermission').addEventListener('click', async () => {
+    const result = await notify.requestPermission();
+    toast(result === 'granted' ? 'Notificaciones activadas' : 'Sin permiso: el aviso se muestra dentro de la app');
+  });
+}
+
+function editApp(id) {
+  const app = id ? store.findApp(id) : { name: '', url: '', icon: CUSTOM_ICONS[0], custom: true };
+  if (!app) return;
+  const icons = [...new Set([app.icon, ...CUSTOM_ICONS])];
+  const remove = !id ? '' : app.custom
+    ? '<button type="button" class="btn danger" id="removeApp">Eliminar app</button>'
+    : '<button type="button" class="btn" id="removeApp">Restaurar original</button>';
+  formSheet(id ? `Editar ${app.name}` : 'Nueva app', `
+    <label>Nombre<input name="name" required maxlength="24" value="${esc(app.name)}"></label>
+    <label>Dirección o enlace de app<input name="url" value="${esc(app.url)}" placeholder="https://…  o  spotify:"></label>
+    ${app.tool ? '<p class="hint">Si queda vacío, se usa la herramienta incluida en el launcher.</p>' : ''}
+    <fieldset class="icons"><legend>Ícono</legend>
+      ${icons.map((i) => `<label title="${i.split('ph-').pop()}"><input type="radio" name="icon" value="${i}" ${i === app.icon ? 'checked' : ''} aria-label="${i.split('ph-').pop()}"><i class="${i}"></i></label>`).join('')}
+    </fieldset>`, (data) => {
+    const name = data.name.trim();
+    const url = normalizeUrl(data.url);
+    if (!name) { toast('Falta el nombre'); return false; }
+    if (url === null) { toast('Enlace no válido'); return false; }
+    const values = { name, url, icon: data.icon };
+    if (!id) {
+      const newId = `custom-${uid()}`;
+      store.state.customApps.push({ id: newId, ...values });
+      store.state.modeApps[route.mode].push(newId);
+    } else if (app.custom) {
+      Object.assign(store.state.customApps.find((a) => a.id === id), values);
+      delete store.state.appOverrides[id];
     } else {
-        widgetHtml = `
-            <div class="p-4 rounded-2xl ${mode.cardClass} mb-4">
-                <div class="flex items-center gap-1.5 text-[#deb387] mb-1.5">
-                    <i class="ph-duotone ph-sparkle text-sm"></i>
-                    <span class="text-[10px] uppercase tracking-widest font-semibold">Recordatorio nocturno</span>
-                </div>
-                <p class="text-[13px] font-normal leading-relaxed text-[#f2ebe1]/90">
-                    "No tienes que resolver todo hoy. Desconectar también es avanzar."
-                </p>
-            </div>
-        `;
+      store.state.appOverrides[id] = values;
     }
+  }, remove);
 
-    // Render de apps en la Hoja 2
-    let appsHtml = '';
-    if (apps.length === 0) {
-        appsHtml = `
-            <div class="text-center py-6 opacity-60 text-xs">
-                No hay apps asignadas a este modo.<br>Usá el engranaje para agregar.
-            </div>
-        `;
-    } else if (state.layout === 'grid') {
-        appsHtml = `
-            <div class="grid grid-cols-3 gap-2.5">
-                ${apps.map(app => `
-                    <button onclick="openApp('${app.id}')" class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl transition hover:scale-[1.03] active:scale-95 bg-white/[0.03] hover:bg-white/[0.07]">
-                        <div class="w-10 h-10 rounded-xl flex items-center justify-center ${mode.iconBoxClass}">
-                            <i class="${app.icon} text-xl"></i>
-                        </div>
-                        <span class="text-[11px] font-medium text-center leading-tight line-clamp-1">${app.name}</span>
-                    </button>
-                `).join('')}
-            </div>
-        `;
-    } else {
-        appsHtml = `
-            <div class="flex flex-col gap-1.5">
-                ${apps.map(app => `
-                    <button onclick="openApp('${app.id}')" class="flex items-center justify-between px-3 py-2.5 rounded-xl transition hover:translate-x-0.5 active:scale-[0.99] text-left bg-white/[0.03] hover:bg-white/[0.07]">
-                        <span class="flex items-center gap-2.5">
-                            <span class="w-7 h-7 rounded-lg flex items-center justify-center ${mode.iconBoxClass}">
-                                <i class="${app.icon} text-base"></i>
-                            </span>
-                            <span class="text-xs font-medium">${app.name}</span>
-                        </span>
-                        <i class="ph ph-caret-right text-xs opacity-45"></i>
-                    </button>
-                `).join('')}
-            </div>
-        `;
+  $('#removeApp')?.addEventListener('click', () => {
+    if (app.custom) {
+      if (!confirm(`¿Eliminar "${app.name}" de todos los modos?`)) return;
+      store.state.customApps = store.state.customApps.filter((a) => a.id !== id);
+      MODE_IDS.forEach((m) => { store.state.modeApps[m] = store.state.modeApps[m].filter((x) => x !== id); });
     }
-
-    return `
-        <div class="flex flex-col h-full fade-in-up select-none">
-            <!-- Encabezado del modo -->
-            <div class="flex items-center justify-between gap-2 mb-4 pt-1 shrink-0">
-                <button onclick="goHomeSelector()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium transition hover:opacity-90 active:scale-95 ${mode.pillClass}" title="Cambiar modo">
-                    <i class="ph ph-caret-left text-xs"></i>
-                    <i class="${mode.icon} text-sm"></i>
-                    <span>${mode.shortName}</span>
-                </button>
-                <div class="flex items-center gap-1.5">
-                    <button onclick="triggerNightNotification()" class="w-8 h-8 rounded-full flex items-center justify-center ${mode.cardClass} opacity-80 hover:opacity-100 transition" title="Simular notificación 22:00">
-                        <i class="ph ph-bell text-sm"></i>
-                    </button>
-                    <button onclick="openConfig('${mode.id}')" class="w-8 h-8 rounded-full flex items-center justify-center ${mode.cardClass} opacity-80 hover:opacity-100 transition" title="Configurar apps del modo">
-                        <i class="ph ph-gear-six text-sm"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Fecha y título mínimo -->
-            <div class="mb-4 shrink-0">
-                <h1 class="text-xl font-semibold tracking-tight leading-tight">${mode.name}</h1>
-                <p class="text-xs opacity-60 mt-0.5">${getFormattedDate()}</p>
-            </div>
-
-            <!-- DOS HOJAS HORIZONTALES DESLIZABLES -->
-            <div id="pagesViewport" class="pages-viewport">
-                <div id="pagesTrack" class="pages-track" style="transform: translateX(-${state.activePage * 50}%);">
-                    
-                    <!-- HOJA 1: Principal -->
-                    <div class="page-slide no-scrollbar flex flex-col">
-                        ${widgetHtml}
-                        ${renderFocusCard(mode)}
-                    </div>
-
-                    <!-- HOJA 2: Apps del modo -->
-                    <div class="page-slide no-scrollbar flex flex-col">
-                        <div class="rounded-2xl ${mode.cardClass} p-3.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <button onclick="toggleAppsDrawer()" class="flex items-center gap-2 flex-1 text-left">
-                                    <span class="w-7 h-7 rounded-lg flex items-center justify-center ${mode.iconBoxClass}">
-                                        <i class="ph-duotone ph-squares-four text-base"></i>
-                                    </span>
-                                    <span class="text-[11px] font-semibold uppercase tracking-widest opacity-90">
-                                        Apps de ${mode.shortName}
-                                    </span>
-                                    <span class="text-[10px] px-1.5 py-0.5 rounded-full ${mode.badgeClass}">
-                                        ${apps.length}
-                                    </span>
-                                </button>
-                                <div class="flex items-center gap-1">
-                                    ${state.appsDrawerOpen ? `
-                                        <button onclick="toggleLayout()" class="inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-lg bg-white/[0.06] opacity-85 hover:opacity-100 transition" title="Cambiar vista">
-                                            <i class="ph ${state.layout === 'grid' ? 'ph-list' : 'ph-squares-four'} text-xs"></i>
-                                            ${state.layout === 'grid' ? 'Lista' : 'Grilla'}
-                                        </button>
-                                    ` : ''}
-                                    <button onclick="toggleAppsDrawer()" class="p-1 rounded-lg opacity-70 hover:opacity-100 transition" title="Expandir o contraer">
-                                        <i class="ph ${state.appsDrawerOpen ? 'ph-caret-up' : 'ph-caret-down'} text-sm"></i>
-                                    </button>
-                                </div>
-                            </div>
-
-                            ${state.appsDrawerOpen ? `
-                                <div class="mt-3 pt-3 border-t ${mode.borderSubtle}">
-                                    ${appsHtml}
-                                </div>
-                            ` : `
-                                <p class="text-[11px] opacity-55 mt-2 italic">
-                                    Panel contraído. Tocá la flecha para ver tus apps.
-                                </p>
-                            `}
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
-            <!-- Puntitos minimalistas -->
-            <div class="flex items-center justify-center gap-2 pt-3 pb-1 shrink-0">
-                <button id="pageDot0" onclick="setHomePage(0)" title="Hoja 1: Foco" class="${state.activePage === 0 ? 'w-5 h-1.5 opacity-85' : 'w-1.5 h-1.5 opacity-25 hover:opacity-55'} rounded-full bg-[#eceae4] transition-all cursor-pointer"></button>
-                <button id="pageDot1" onclick="setHomePage(1)" title="Hoja 2: Apps" class="${state.activePage === 1 ? 'w-5 h-1.5 opacity-85' : 'w-1.5 h-1.5 opacity-25 hover:opacity-55'} rounded-full bg-[#eceae4] transition-all cursor-pointer"></button>
-            </div>
-        </div>
-    `;
-}
-
-// Componente: Tarjeta contraíble "Foco de ahora"
-function renderFocusCard(mode) {
-    const tasks = state.sessionTasks[mode.id] || [];
-    const doneCount = tasks.filter(t => t.done).length;
-    const atLimit = tasks.length >= 3;
-
-    return `
-        <div class="p-4 rounded-2xl ${mode.cardClass} transition-all">
-            <div class="flex items-center justify-between">
-                <button onclick="toggleFocusCard()" class="flex items-center gap-2 text-left flex-1">
-                    <i class="ph-duotone ph-target text-sm ${mode.accentText}"></i>
-                    <span class="text-[10px] uppercase tracking-widest font-semibold opacity-90">Foco de ahora</span>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded-full ${mode.badgeClass}">
-                        ${doneCount}/${tasks.length}
-                    </span>
-                </button>
-                <div class="flex items-center gap-1">
-                    ${tasks.length > 0 && state.focusExpanded ? `
-                        <button onclick="clearSessionTasks()" class="text-[10px] opacity-60 hover:opacity-100 px-1.5 py-0.5 transition" title="Limpiar lista">
-                            Limpiar
-                        </button>
-                    ` : ''}
-                    <button onclick="toggleFocusCard()" class="p-1 opacity-65 hover:opacity-100 transition">
-                        <i class="ph ${state.focusExpanded ? 'ph-caret-up' : 'ph-caret-down'} text-sm"></i>
-                    </button>
-                </div>
-            </div>
-
-            ${state.focusExpanded ? `
-                <div class="mt-3 flex flex-col gap-1.5">
-                    ${tasks.map(task => `
-                        <div class="flex items-center justify-between gap-2 py-1">
-                            <button onclick="toggleSessionTask(${task.id})" class="flex items-center gap-2.5 text-left flex-1 min-w-0">
-                                <span class="w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition ${
-                                    task.done ? mode.checkClass : 'border-[#eceae4]/30'
-                                }">
-                                    ${task.done ? '<i class="ph-bold ph-check text-[10px]"></i>' : ''}
-                                </span>
-                                <span class="text-xs truncate transition ${task.done ? 'line-through opacity-45' : 'opacity-95'}">
-                                    ${task.text}
-                                </span>
-                            </button>
-                            <button onclick="deleteSessionTask(${task.id})" class="opacity-45 hover:opacity-100 p-0.5 transition shrink-0" title="Eliminar">
-                                <i class="ph ph-trash text-xs"></i>
-                            </button>
-                        </div>
-                    `).join('')}
-
-                    ${atLimit ? `
-                        <p class="text-[10px] opacity-55 pt-1 italic">
-                            Límite de 3 tareas alcanzado. Completá o borrá una para agregar otra.
-                        </p>
-                    ` : `
-                        <form onsubmit="addSessionTask(event)" class="flex items-center gap-1.5 mt-1 pt-2.5 border-t ${mode.borderSubtle}">
-                            <input
-                                id="sessionTaskInput"
-                                type="text"
-                                maxlength="40"
-                                placeholder="Anotar lo importante..."
-                                class="flex-1 bg-transparent text-xs outline-none placeholder:opacity-45"
-                            />
-                            <button type="submit" class="w-7 h-7 rounded-lg flex items-center justify-center ${mode.iconBoxClass} hover:opacity-90 transition" title="Agregar">
-                                <i class="ph ph-plus text-sm"></i>
-                            </button>
-                        </form>
-                    `}
-                </div>
-            ` : ''}
-        </div>
-    `;
-}
-
-// 3. Pantalla de Configuración de Apps por Modo
-function renderConfigView(currentMode) {
-    const tab = state.configModeTab;
-    const assigned = state.modeApps[tab];
-
-    return `
-        <div class="flex flex-col h-full fade-in-up">
-            <div class="flex items-center justify-between mb-3 pt-1 shrink-0">
-                <div>
-                    <h2 class="text-base font-semibold leading-tight tracking-tight">Configurar modos</h2>
-                    <p class="text-[11px] opacity-60">Elegí qué apps aparecen en cada modo</p>
-                </div>
-                <button onclick="state.view = state.activeMode ? 'home' : 'selector'; render();" class="w-8 h-8 rounded-full flex items-center justify-center ${currentMode.cardClass}" title="Listo">
-                    <i class="ph ph-check text-base"></i>
-                </button>
-            </div>
-
-            <!-- Pestañas -->
-            <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl ${currentMode.cardClass} mb-3 shrink-0">
-                ${['trabajo', 'estudio', 'relajacion'].map(mId => `
-                    <button onclick="state.configModeTab='${mId}'; render();" class="py-1.5 rounded-lg text-xs font-medium transition ${
-                        tab === mId
-                            ? currentMode.accentBtnClass
-                            : 'opacity-65 hover:opacity-100'
-                    }">
-                        ${MODES[mId].shortName}
-                    </button>
-                `).join('')}
-            </div>
-
-            <!-- Lista completa de apps del teléfono -->
-            <div class="flex flex-col gap-1.5 overflow-y-auto no-scrollbar pb-2">
-                ${ALL_APPS.map(app => {
-                    const checked = assigned.includes(app.id);
-                    return `
-                        <button onclick="toggleAppInMode('${tab}', '${app.id}')" class="flex items-center justify-between p-2.5 rounded-xl ${currentMode.cardClass} transition text-left">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-8 h-8 rounded-lg flex items-center justify-center ${currentMode.iconBoxClass}">
-                                    <i class="${app.icon} text-base"></i>
-                                </div>
-                                <span class="text-xs font-medium">${app.name}</span>
-                            </div>
-                            <div class="w-5 h-5 rounded-md flex items-center justify-center border transition ${
-                                checked ? currentMode.checkClass : 'border-[#eceae4]/25'
-                            }">
-                                ${checked ? '<i class="ph-bold ph-check text-[11px]"></i>' : ''}
-                            </div>
-                        </button>
-                    `;
-                }).join('')}
-            </div>
-        </div>
-    `;
-}
-
-window.onload = function() {
+    delete store.state.appOverrides[id];
+    store.save();
+    closeSheet();
     render();
+  });
+}
+
+function launch(id) {
+  const app = store.findApp(id);
+  if (!app) return;
+  if (app.url) {
+    openUrl(app.url);
+    return toast(`Abriendo ${app.name}…`);
+  }
+  if (app.tool === 'pomodoro') {
+    if (route.mode === 'estudio') {
+      pomo.toggle();
+      render();
+      goPage(0);
+      return toast(store.state.pomodoro.running ? 'Pomodoro en marcha' : 'Pomodoro en pausa');
+    }
+    return go(modeHash('estudio'));
+  }
+  if (app.tool === 'settings') return openSettings();
+  if (TOOLS[app.tool]) return TOOLS[app.tool]();
+  return unconfigured(app, editApp);
+}
+
+function openConfig(mode) {
+  if (route.view !== 'config') configReturn = location.hash || '#/';
+  go(`#/config/${mode || route.mode || store.state.activeMode || 'trabajo'}`);
+}
+
+function openSettings() {
+  openConfig();
+  requestAnimationFrame(() => requestAnimationFrame(() => $('#settings')?.scrollIntoView({ behavior: 'smooth' })));
+}
+
+/* ---------- Acciones ---------- */
+const tasks = () => store.state.tasks[route.mode];
+const commit = () => { store.save(); render(); };
+
+const ACTIONS = {
+  'select-mode': (el) => go(modeHash(el.dataset.mode)),
+  'go-selector': () => go('#/'),
+  'open-config': () => openConfig(),
+  'open-settings': () => openSettings(),
+  'config-tab': (el) => { history.replaceState(null, '', `#/config/${el.dataset.mode}`); route.mode = el.dataset.mode; render(); },
+  'config-done': () => go(configReturn),
+  'go-page': (el) => goPage(Number(el.dataset.page)),
+  'toggle-focus': () => { store.state.focusExpanded = !store.state.focusExpanded; commit(); },
+  'toggle-drawer': () => { store.state.appsDrawerOpen = !store.state.appsDrawerOpen; commit(); },
+  'toggle-layout': () => { store.state.layout = store.state.layout === 'grid' ? 'list' : 'grid'; commit(); },
+  'toggle-task': (el) => {
+    const task = tasks().find((t) => t.id === el.dataset.id);
+    if (task) { task.done = !task.done; commit(); }
+  },
+  'delete-task': (el) => { store.state.tasks[route.mode] = tasks().filter((t) => t.id !== el.dataset.id); commit(); },
+  'clear-tasks': () => {
+    if (!confirm('¿Borrar todas las tareas de este modo?')) return;
+    store.state.tasks[route.mode] = [];
+    commit();
+    toast('Lista limpiada');
+  },
+  'open-app': (el) => launch(el.dataset.id),
+  'open-event': () => (store.state.event.url ? openUrl(store.state.event.url) : editEvent()),
+  'edit-event': editEvent,
+  'edit-quote': editQuote,
+  'edit-pomodoro': editPomodoro,
+  'pomo-toggle': () => { pomo.toggle(); render(); paintTimer(); },
+  'pomo-reset': () => { pomo.reset(); render(); paintTimer(); },
+  'pomo-skip': () => { pomo.advance(false); render(); paintTimer(); },
+  'toggle-app': (el) => {
+    const list = store.state.modeApps[route.mode];
+    const i = list.indexOf(el.dataset.id);
+    if (i >= 0) list.splice(i, 1); else list.push(el.dataset.id);
+    commit();
+  },
+  'move-app': (el) => {
+    const list = store.state.modeApps[route.mode];
+    const i = list.indexOf(el.dataset.id);
+    const j = i + Number(el.dataset.dir);
+    if (i < 0 || j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    commit();
+  },
+  'edit-app': (el) => editApp(el.dataset.id),
+  'new-app': () => editApp(null),
+  'test-night': () => fireNight(true),
+  'dismiss-night': () => { banner.hidden = true; },
+  relax: () => { banner.hidden = true; go(modeHash('relajacion')); toast(`${MODES.relajacion.name} activado`); },
+  'ask-permission': async () => { await notify.requestPermission(); render(); },
+  'export-ics': () => {
+    download(new Blob([notify.buildIcs()], { type: 'text/calendar' }), 'modos-launcher-aviso.ics');
+    toast('Abrí el archivo .ics para sumarlo a tu calendario');
+  },
+  'reset-all': () => {
+    if (!confirm('Se borran tus apps, tareas, notas y ajustes. ¿Continuar?')) return;
+    store.reset();
+    // Restaurar de noche no debe disparar el aviso al instante.
+    if (new Date() >= notify.atTime(store.state.night.time)) {
+      store.state.night.lastShown = notify.dayKey();
+      store.save();
+    }
+    banner.hidden = true;
+    go('#/');
+    toast('Valores del prototipo restaurados');
+  },
 };
+
+document.addEventListener('click', (e) => {
+  notify.unlockAudio();
+  const el = e.target.closest('[data-action]');
+  if (el && !el.disabled) ACTIONS[el.dataset.action]?.(el);
+});
+
+root.addEventListener('submit', (e) => {
+  if (e.target.dataset.form !== 'task') return;
+  e.preventDefault();
+  const text = new FormData(e.target).get('text').trim();
+  if (!text) return toast('Escribí la tarea primero');
+  if (tasks().length >= MAX_TASKS) return toast('Máximo 3 tareas por sesión');
+  tasks().push({ id: uid(), text, done: false });
+  e.target.reset();
+  commit();
+  $('#taskInput')?.focus({ preventScroll: true });
+});
+
+// Las tareas se guardan mientras se escriben; no se re-renderiza para no perder el cursor.
+root.addEventListener('input', (e) => {
+  const id = e.target.dataset.task;
+  const task = id && tasks().find((t) => t.id === id);
+  if (task && e.target.value.trim()) { task.text = e.target.value; store.save(); }
+});
+
+root.addEventListener('change', (e) => {
+  const { setting, task } = e.target.dataset;
+  if (task && !e.target.value.trim()) return render(); // vacía: vuelve al texto anterior
+  if (!setting) return;
+  if (setting === 'night-enabled') store.state.night.enabled = e.target.checked;
+  if (setting === 'night-time') {
+    if (!e.target.value) return;
+    store.state.night.time = e.target.value;
+  }
+  // Si la hora nueva ya pasó, se programa para mañana en lugar de disparar al instante.
+  const passed = new Date() >= notify.atTime(store.state.night.time);
+  store.state.night.lastShown = passed ? notify.dayKey() : '';
+  store.save();
+  if (setting === 'night-enabled') render();
+  else $('#nightState').textContent = nightInfo();
+});
+
+window.addEventListener('hashchange', onRoute);
+window.addEventListener('resize', () => {
+  const pages = $('#pages');
+  if (pages) pages.scrollLeft = route.page * pages.clientWidth;
+});
+window.addEventListener('storage', (e) => {
+  if (e.key === store.STORAGE_KEY || e.key === null) { store.reload(); render(); }
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) heartbeat(); });
+
+/* ---------- Arranque ---------- */
+initSheet();
+if (!location.hash && store.state.activeMode) history.replaceState(null, '', modeHash(store.state.activeMode));
+onRoute();
+heartbeat();
+setInterval(heartbeat, 500);
+store.save();
+if (!store.storageOk) toast('No se pueden guardar cambios en este navegador');
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
